@@ -1,0 +1,173 @@
+{% extends "base.html" %} {% block content %}
+
+
+<div class="page-header">
+    <div>
+        <h1>Employees</h1>
+        <p class="page-subtitle">Manage employee records, departments, and designations.</p>
+    </div>
+
+    <div class="toolbar">
+        <form method="get">
+
+            <div class="input-group">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search employee..."
+                    value="{{ search_query }}"
+                >
+
+                <button class="btn btn-primary">
+
+                    Search
+
+                </button>
+
+            </div>
+
+        </form>
+        {% if request.user.is_hr or request.user.is_superuser %}
+            <a
+                    href="{% url 'employee_create' %}"
+                    class="btn btn-primary"
+                >
+                    Add Employee
+                </a>
+        {% endif %}
+    </div>
+
+    
+
+</div>
+
+
+<div class="table-panel table-responsive">
+<table class="table table-hover align-middle">
+  <thead>
+  <tr>
+    <th>ID</th>
+
+    <th>Code</th>
+
+    <th>Name</th>
+
+    <th>Department</th>
+
+    <th>Designation</th>
+    <th>Actions</th>
+  </tr>
+  </thead>
+
+  <tbody>
+  {% for employee in employees %}
+
+  <tr>
+    <td class="text-muted">#{{ employee.id }}</td>
+
+    <td>{{ employee.employee_code }}</td>
+
+    {% comment %} <td>{{ employee.user.get_full_name }}</td> {% endcomment %}
+
+    <td>
+        <a href="{% url 'employee_details' employee.pk %}">
+            {{ employee.user.get_full_name }}
+        </a>            
+    </td>
+
+    <td>{{ employee.department }}</td>
+
+    <td>{{ employee.designation }}</td>
+    <td class="text-nowrap">
+
+    <a
+        href="{% url 'employee_details' employee.pk %}"
+        class="btn btn-info btn-sm"
+    >
+        View
+    </a>
+
+    {% if request.user.is_hr or request.user.is_superuser %}
+        <a
+            href="{% url 'employee_update' employee.pk %}"
+            class="btn btn-warning btn-sm"
+        >
+            Edit
+        </a>
+
+        <a
+            href="{% url 'employee_delete' employee.pk %}"
+            class="btn btn-danger btn-sm"
+        >
+            Delete
+        </a>
+    {% endif %}
+
+</td>
+  </tr>
+  {% empty %}
+
+  <tr>
+    <td colspan="6" class="empty-state">No employees found.</td>
+  </tr>
+
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<nav>
+
+    <ul class="pagination">
+
+        {% if page_obj.has_previous %}
+
+        <li class="page-item">
+
+            <a
+                class="page-link"
+                href="?{% if search_query %}search={{ search_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
+            >
+
+                Previous
+
+            </a>
+
+        </li>
+
+        {% endif %}
+
+        <li class="page-item active">
+
+            <span class="page-link">
+
+                {{ page_obj.number }}
+
+            </span>
+
+        </li>
+
+        {% if page_obj.has_next %}
+
+        <li class="page-item">
+
+            <a
+                class="page-link"
+                href="?{% if search_query %}search={{ search_query }}&{% endif %}page={{ page_obj.next_page_number }}"
+            >
+
+                Next
+
+            </a>
+
+        </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+{% endblock %}
